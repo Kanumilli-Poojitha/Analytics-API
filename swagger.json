@@ -1,0 +1,419 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Analytics API",
+    "description": "Analytics API with Redis Caching and Rate Limiting",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "url": "http://localhost:8080"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "System health and status endpoints"
+    },
+    {
+      "name": "Metrics",
+      "description": "Analytics metrics endpoints"
+    },
+    {
+      "name": "Cache",
+      "description": "Cache management endpoints"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Returns the health status of the API server",
+        "tags": ["Health"],
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2026-02-17T16:38:29.885Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/daily": {
+      "get": {
+        "summary": "Get Daily Metrics",
+        "description": "Retrieve daily analytics metrics with optional date range filtering",
+        "tags": ["Metrics"],
+        "operationId": "getDailyMetrics",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "Start date for filtering (YYYY-MM-DD format)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2024-12-15"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "End date for filtering (YYYY-MM-DD format)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-02-17"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved daily metrics",
+            "headers": {
+              "X-Cache-Status": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["HIT", "MISS"],
+                  "example": "HIT"
+                },
+                "description": "Cache hit or miss status"
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer",
+                  "example": 10
+                },
+                "description": "Maximum requests allowed in the rate limit window"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer",
+                  "example": 9
+                },
+                "description": "Number of requests remaining in the current window"
+              },
+              "X-RateLimit-Reset": {
+                "schema": {
+                  "type": "integer",
+                  "example": 1645110309
+                },
+                "description": "Unix timestamp when the rate limit window resets"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "example": 109
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2024-11-01"
+                          },
+                          "users_active": {
+                            "type": "integer",
+                            "example": 15234
+                          },
+                          "page_views": {
+                            "type": "integer",
+                            "example": 89456
+                          },
+                          "revenue": {
+                            "type": "number",
+                            "format": "decimal",
+                            "example": 4523.45
+                          }
+                        },
+                        "required": ["date", "users_active", "page_views", "revenue"]
+                      }
+                    }
+                  },
+                  "required": ["count", "data"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "example": 45
+                },
+                "description": "Seconds to wait before retrying"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Too many requests. Please try again later."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/hourly": {
+      "get": {
+        "summary": "Get Hourly Metrics",
+        "description": "Retrieve hourly analytics metrics with optional date range filtering",
+        "tags": ["Metrics"],
+        "operationId": "getHourlyMetrics",
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "Start date for filtering (YYYY-MM-DD format)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-02-16"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "End date for filtering (YYYY-MM-DD format)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-02-17"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved hourly metrics",
+            "headers": {
+              "X-Cache-Status": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["HIT", "MISS"]
+                },
+                "description": "Cache hit or miss status"
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Maximum requests allowed in the rate limit window"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Number of requests remaining in the current window"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "example": 72
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time",
+                            "example": "2025-02-16T08:00:00Z"
+                          },
+                          "users_active": {
+                            "type": "integer",
+                            "example": 5234
+                          },
+                          "page_views": {
+                            "type": "integer",
+                            "example": 28456
+                          },
+                          "revenue": {
+                            "type": "number",
+                            "format": "decimal",
+                            "example": 1523.45
+                          }
+                        },
+                        "required": ["timestamp", "users_active", "page_views", "revenue"]
+                      }
+                    }
+                  },
+                  "required": ["count", "data"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        }
+      }
+    },
+    "/api/v1/cache/invalidate": {
+      "post": {
+        "summary": "Invalidate Cache",
+        "description": "Invalidate all cached metrics. Requires API key authentication.",
+        "tags": ["Cache"],
+        "operationId": "invalidateCache",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cache invalidated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Cache invalidated successfully"
+                    },
+                    "keysDeleted": {
+                      "type": "integer",
+                      "example": 0
+                    }
+                  },
+                  "required": ["success", "message", "keysDeleted"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests - Rate limit exceeded"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API key for authentication. Required for cache invalidation. Default: 'your_super_secret_api_key_123'"
+      }
+    },
+    "schemas": {
+      "DailyMetric": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "users_active": {
+            "type": "integer"
+          },
+          "page_views": {
+            "type": "integer"
+          },
+          "revenue": {
+            "type": "number"
+          }
+        }
+      },
+      "HourlyMetric": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "users_active": {
+            "type": "integer"
+          },
+          "page_views": {
+            "type": "integer"
+          },
+          "revenue": {
+            "type": "number"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
