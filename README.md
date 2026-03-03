@@ -680,6 +680,10 @@ For issues, questions, or contributions, please open a GitHub issue or contact t
 
 ---
 
-**Last Updated**: February 17, 2025
+live demo with commands:
+https://drive.google.com/file/d/1jdPOyeKrOSN3QNFkqEic8VWs9DJAnE76/view?usp=sharing
 
-For detailed architecture decisions and implementation details, refer to the test files and inline code comments.
+demo video explanation:
+https://drive.google.com/file/d/1zQKwpIMQQezggIL43S2UM8IIHoFDLdam/view?usp=sharing
+
+
